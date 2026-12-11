@@ -13,7 +13,7 @@ import Gallery from "./components/Gallery/Gallery";
 import Rsvp from "./components/Rsvp/Rsvp";
 import Footer from "./components/Footer/Footer";
 import MusicButton from "./components/MusicButton/MusicButton";
-
+import FullscreenButton from "./FullscreenButton";
 const sideKey = () => `rp-side:${window.location.pathname}`;
 
 export default function App() {
@@ -69,7 +69,10 @@ export default function App() {
   ].some(hasText);
   const showEvents = events.one.items.length > 0 || events.two.items.length > 0;
   const showGallery = gallery.photos.length > 0;
-  const showFooter = hasText(footer.heading) || hasText(footer.message) || hasText(footer.signed);
+  const showFooter =
+    hasText(footer.heading) ||
+    hasText(footer.message) ||
+    hasText(footer.signed);
 
   return (
     <main
@@ -79,6 +82,7 @@ export default function App() {
         if (!e.target?.closest?.("input, textarea")) e.preventDefault();
       }}
     >
+      <FullscreenButton />
       <div className="rp-stage">
         <Hero data={hero} open={open} over={open && !gone} />
         {showFamilies && <Families data={families} />}
@@ -87,7 +91,10 @@ export default function App() {
             data={events}
             schedule={getSchedule(events, side)}
             onSide={pickSide}
-            names={{ one: firstWord(hero.partnerOne), two: firstWord(hero.partnerTwo) }}
+            names={{
+              one: firstWord(hero.partnerOne),
+              two: firstWord(hero.partnerTwo),
+            }}
           />
         )}
         {showGallery && <Gallery data={gallery} />}
@@ -95,7 +102,15 @@ export default function App() {
         {showFooter && <Footer data={footer} />}
       </div>
 
-      {hasIntro && <Intro label={data.intro.unlockLabel} music={music} videoSrc={ASSETS.introVideo} onReveal={onReveal} onGone={onGone} />}
+      {hasIntro && (
+        <Intro
+          label={data.intro.unlockLabel}
+          music={music}
+          videoSrc={ASSETS.introVideo}
+          onReveal={onReveal}
+          onGone={onGone}
+        />
+      )}
       <MusicButton music={music} />
     </main>
   );
