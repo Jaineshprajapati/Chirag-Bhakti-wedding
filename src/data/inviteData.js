@@ -103,7 +103,7 @@ export const inviteData = {
         }),
         event("g3", {
           illustration: "haldi-1",
-          name: "Haldi Ceremony",
+          name: "Haldi",
           date: "2027-02-11",
           time: "16:00",
           venue: `Shyam Vadi`,
