@@ -67,7 +67,16 @@ export default function Intro({ label, music, videoSrc, onReveal, onGone }) {
       };
       v.addEventListener("canplaythrough", ok, { once: true });
       v.addEventListener("loadeddata", ok, { once: true });
-      v.addEventListener("error", () => { if (!done) { done = true; fallback(); } }, { once: true });
+      v.addEventListener(
+        "error",
+        () => {
+          if (!done) {
+            done = true;
+            fallback();
+          }
+        },
+        { once: true },
+      );
       v.preload = "auto";
       v.src = videoSrc;
       v.load();
@@ -78,7 +87,9 @@ export default function Intro({ label, music, videoSrc, onReveal, onGone }) {
     }, 12000);
 
     fetch(videoSrc, { signal: ctrl.signal })
-      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
+      .then((r) =>
+        r.ok ? r.blob() : Promise.reject(new Error(String(r.status))),
+      )
       .then((blob) => {
         if (settled || cancelled) return;
         settled = true;
@@ -143,6 +154,15 @@ export default function Intro({ label, music, videoSrc, onReveal, onGone }) {
   const open = useCallback(() => {
     if (tapped.current || phase !== "closed" || !ready) return;
     tapped.current = true;
+
+    // Request fullscreen immediately on the user's tap
+    const fullscreenPromise = document.documentElement.requestFullscreen?.();
+
+    fullscreenPromise?.catch((error) => {
+      console.log("Fullscreen unavailable:", error);
+    });
+
+    // Existing music functionality
     if (music?.available && !music.isPlaying) music.toggle();
 
     const video = videoRef.current;
@@ -177,7 +197,8 @@ export default function Intro({ label, music, videoSrc, onReveal, onGone }) {
         // user scrubbed backwards / video restarted: jump to the end
         video.pause();
         try {
-          if (video.duration) video.currentTime = Math.max(0, video.duration - 0.05);
+          if (video.duration)
+            video.currentTime = Math.max(0, video.duration - 0.05);
         } catch {
           /* ignore */
         }
@@ -221,7 +242,13 @@ export default function Intro({ label, music, videoSrc, onReveal, onGone }) {
       aria-label="Wedding invitation. Tap to open."
       onClick={open}
     >
-      <img className="rp-intro__poster" src={ASSETS.introPoster} alt="" draggable={false} decoding="async" />
+      <img
+        className="rp-intro__poster"
+        src={ASSETS.introPoster}
+        alt=""
+        draggable={false}
+        decoding="async"
+      />
       <video
         className="rp-intro__video"
         ref={videoRef}
@@ -234,13 +261,35 @@ export default function Intro({ label, music, videoSrc, onReveal, onGone }) {
         tabIndex={-1}
       />
       <div className="rp-intro__latch">
-        <button ref={pillRef} type="button" className="rp-intro__pill" aria-busy={!ready}>
+        <button
+          ref={pillRef}
+          type="button"
+          className="rp-intro__pill"
+          aria-busy={!ready}
+        >
           <svg className="rp-intro__key" viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
-            <path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 6.8-1.2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            <rect
+              x="5"
+              y="10.5"
+              width="14"
+              height="10"
+              rx="2.2"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            />
+            <path
+              d="M8.5 10.5V7.8a3.5 3.5 0 0 1 6.8-1.2"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
             <circle cx="12" cy="15.2" r="1.3" fill="currentColor" />
           </svg>
-          <span>{ready ? label?.trim() || "Tap to open" : "Getting ready…"}</span>
+          <span>
+            {ready ? label?.trim() || "Tap to open" : "Getting ready…"}
+          </span>
         </button>
       </div>
     </div>

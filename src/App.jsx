@@ -13,7 +13,7 @@ import Gallery from "./components/Gallery/Gallery";
 import Rsvp from "./components/Rsvp/Rsvp";
 import Footer from "./components/Footer/Footer";
 import MusicButton from "./components/MusicButton/MusicButton";
-import FullscreenButton from "./FullscreenButton";
+// import FullscreenButton from "./FullscreenButton";
 const sideKey = () => `rp-side:${window.location.pathname}`;
 
 export default function App() {
@@ -82,7 +82,7 @@ export default function App() {
         if (!e.target?.closest?.("input, textarea")) e.preventDefault();
       }}
     >
-      <FullscreenButton />
+      {/* <FullscreenButton /> */}
       <div className="rp-stage">
         <Hero data={hero} open={open} over={open && !gone} />
         {showFamilies && <Families data={families} />}
